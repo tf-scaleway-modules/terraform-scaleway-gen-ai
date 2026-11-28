@@ -10,7 +10,7 @@
 #   SCW_ACCESS_KEY, SCW_SECRET_KEY   key of the mode (never printed, never in an argument list)
 #   SCW_DEFAULT_PROJECT_ID           sandbox project
 #   SCW_DEFAULT_ORGANIZATION_ID      organization (IAM objects of owner and complete)
-#   RUN_SUFFIX                       optional, default CI_PIPELINE_ID or the epoch
+#   RUN_SUFFIX                       optional, default the CI run id or the epoch
 #   IT_CUSTOM_MODEL_URL              optional, MODE=complete registers this custom model too
 #
 # owner/least: plan (a random sentinel token must not appear in the plan of a custom

@@ -33,8 +33,8 @@ context: |
   IAM identity (scaleway_iam_application, scaleway_iam_policy with
   GenerativeApis* permission sets scoped to the project, optional
   scaleway_iam_api_key whose secret goes to a Secret Manager secret).
-  Published on GitLab (leminnov/terraform/modules/scaleway-gen-ai); consumers
-  pin a git tag (?ref=vX.Y.Z). Apache-2.0. First release v1.0.0.
+  Published on GitHub (tf-scaleway-modules/terraform-scaleway-gen-ai; GitLab is a
+  read-only backup mirror); consumers pin a Registry version or a git tag (?ref=vX.Y.Z). Apache-2.0. First release v1.0.0.
 
   Stack: HCL only. required_version >= 1.11.0 (write-only arguments).
   Provider pinned with ~> in versions.tf: scaleway/scaleway ~> 2.93. Every

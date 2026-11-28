@@ -1,5 +1,12 @@
 # Security
 
+## Reporting a vulnerability
+
+Do not open a public issue. Report it privately through
+[GitHub private vulnerability reporting](https://github.com/tf-scaleway-modules/terraform-scaleway-gen-ai/security/advisories/new).
+See the [organization security policy](https://github.com/tf-scaleway-modules/.github/blob/main/SECURITY.md)
+for scope and response times.
+
 ## What lands in state
 
 | Item | In state | In plan file | Mitigation |
@@ -47,7 +54,7 @@ The calling key of the endpoints (the module's API key) needs only `GenerativeAp
 
 ## CI credentials
 
-The `SCW_ACCESS_KEY`, `SCW_SECRET_KEY` and `SCW_DEFAULT_PROJECT_ID` CI/CD variables of `test:integration:scaleway` must be **protected**, **masked** and **scoped to the environment `scaleway-sandbox`**; the optional `SCW_ACCESS_KEY_LEAST`/`SCW_SECRET_KEY_LEAST` follow the same rule. Use a dedicated sandbox project, never a production one.
+The `SCW_ACCESS_KEY`, `SCW_SECRET_KEY` and `SCW_DEFAULT_PROJECT_ID` environment secrets of the `scaleway-sandbox` GitHub environment (`.github/workflows/integration.yml`) must be restricted to the `main` branch and `v*` tags and never exposed to pull requests; the optional `SCW_ACCESS_KEY_LEAST`/`SCW_SECRET_KEY_LEAST` follow the same rule. Use a dedicated sandbox project, never a production one.
 
 ## Reporting
 

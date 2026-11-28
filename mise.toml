@@ -12,8 +12,8 @@ opentofu = '1.13.10'
 terraform = '1.17.2'
 terraform-docs = '0.21.0'
 tflint = '0.56.0'
-# Security scanner run by `mise run scan` and the security:trivy CI job; keep
-# equal to TRIVY_VERSION in .gitlab/global.yml.
+# Security scanner run by `mise run scan` and the Trivy CI job; keep
+# equal to TRIVY_VERSION in .github/workflows/ci.yml.
 trivy = '0.76.2'
 # Shell linter for tests/integration/run.sh and scripts/.
 shellcheck = '0.11.0'
@@ -21,11 +21,11 @@ shellcheck = '0.11.0'
 scaleway = '2.66.2'
 python = '3.13'
 # Runtime of the openspec CLI and required by mise's npm backend to install
-# it; same major as the node image of .gitlab/specs.yml.
+# it; same major as the node of the GitHub runner used by the OpenSpec job.
 node = '24.22.1'
 # Spec-driven development CLI (openspec/, .claude/skills/openspec-*). The
 # skills shell out to `openspec`, so it must be on PATH. Keep equal to
-# OPENSPEC_VERSION in .gitlab/global.yml.
+# OPENSPEC_VERSION in .github/workflows/ci.yml.
 "npm:@fission-ai/openspec" = '1.14.3'
 
 [tasks.rm-cache]

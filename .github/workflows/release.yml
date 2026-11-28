@@ -8,27 +8,29 @@ on:
 permissions:
   contents: read
 
+# Tool pins: keep equal to mise.toml.
+env:
+  TRIVY_VERSION: "0.76.2"
+  TOFU_VERSION: "1.13.10"
+  TERRAFORM_VERSION: "1.17.2"
+  TFLINT_VERSION: "0.56.0"
+  GIT_CLIFF_VERSION: "2.11.0"
+
 jobs:
-  # =============================================================================
-  # VALIDATION - Run validation checks on release tags
-  # =============================================================================
+  # Validation on release tags
   validate-opentofu:
     name: OpenTofu Validate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Setup OpenTofu
-        uses: opentofu/setup-opentofu@v1
+        uses: opentofu/setup-opentofu@9d84900f3238fab8cd84ce47d658d25dd008be2f # v1.0.8
         with:
-          tofu_version: "1.13.10"
-
-      - name: Cache Terraform plugins
-        uses: actions/cache@v4
-        with:
-          path: .terraform
-          key: terraform-${{ runner.os }}-${{ hashFiles('**/*.tf') }}
+          tofu_version: ${{ env.TOFU_VERSION }}
 
       - name: OpenTofu Init
         run: tofu init -backend=false
@@ -39,20 +41,23 @@ jobs:
       - name: OpenTofu Format Check
         run: tofu fmt -check -recursive
 
+      # Unit suite: mock provider, no account and no key (terraform-testing).
       - name: OpenTofu Unit Tests
         run: tofu test
 
   validate-examples:
     name: Validate Examples
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Setup OpenTofu
-        uses: opentofu/setup-opentofu@v1
+        uses: opentofu/setup-opentofu@9d84900f3238fab8cd84ce47d658d25dd008be2f # v1.0.8
         with:
-          tofu_version: "1.13.10"
+          tofu_version: ${{ env.TOFU_VERSION }}
 
       - name: Validate every example and the integration fixture
         run: |
@@ -62,17 +67,49 @@ jobs:
             (cd "$d" && tofu init -backend=false && tofu validate)
           done
 
-  security-trivy:
-    name: Trivy
-    runs-on: ubuntu-latest
+  validate-terraform:
+    name: Terraform Validate
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Trivy misconfigurations and secrets
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          version: "v0.76.2"
+          persist-credentials: false
+
+      - name: Install Terraform (checksum verified)
+        run: |
+          set -eu
+          cd /tmp
+          base="https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}"
+          curl -fsSLO "$base/terraform_${TERRAFORM_VERSION}_linux_amd64.zip"
+          curl -fsSLO "$base/terraform_${TERRAFORM_VERSION}_SHA256SUMS"
+          grep " terraform_${TERRAFORM_VERSION}_linux_amd64.zip\$" "terraform_${TERRAFORM_VERSION}_SHA256SUMS" | sha256sum -c -
+          unzip -q -o "terraform_${TERRAFORM_VERSION}_linux_amd64.zip" terraform -d /tmp/tfbin
+          sudo install -m 0755 /tmp/tfbin/terraform /usr/local/bin/terraform
+          terraform version
+
+      - name: Terraform Init and Validate
+        run: |
+          set -eu
+          terraform init -backend=false
+          terraform validate
+          for d in examples/*/; do
+            (cd "$d" && terraform init -backend=false && terraform validate)
+          done
+
+  security-trivy:
+    name: Trivy
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Trivy misconfigurations
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v${{ env.TRIVY_VERSION }}
           scan-type: config
           scan-ref: .
           trivyignores: .trivyignore.yaml
@@ -81,9 +118,9 @@ jobs:
           skip-dirs: "**/.terraform"
 
       - name: Trivy secrets and vulnerabilities
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          version: "v0.76.2"
+          version: v${{ env.TRIVY_VERSION }}
           scan-type: fs
           scan-ref: .
           scanners: vuln,secret
@@ -94,15 +131,17 @@ jobs:
 
   validate-tflint:
     name: TFLint
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Setup TFLint
-        uses: terraform-linters/setup-tflint@v4
+        uses: terraform-linters/setup-tflint@90f302c255ef959cbfb4bd10581afecdb7ece3e6 # v4.1.1
         with:
-          tflint_version: "v0.56.0"
+          tflint_version: v${{ env.TFLINT_VERSION }}
 
       - name: TFLint Init
         run: tflint --init
@@ -110,29 +149,25 @@ jobs:
       - name: TFLint
         run: tflint --recursive
 
-  # =============================================================================
-  # CHANGELOG VERIFICATION - CHANGELOG.md must be up to date (fails the job)
-  # =============================================================================
+  # CHANGELOG.md must be up to date (fails the job)
   verify-changelog:
     name: Verify CHANGELOG
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      # CHANGELOG.md is generated on GitLab (the source repository): render the
-      # same GitLab links here so the comparison is exact.
-      - name: Point git-cliff at the GitLab project
-        run: echo "CI_PROJECT_URL=https://gitlab.com/leminnov/terraform/modules/${GITHUB_REPOSITORY#*/terraform-}" >> "$GITHUB_ENV"
-
-      - name: Generate and verify CHANGELOG
-        uses: orhun/git-cliff-action@v4
+      - name: Generate CHANGELOG
+        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
         with:
-          version: v2.11.0  # same as the git-cliff pin in mise.toml
+          version: v${{ env.GIT_CLIFF_VERSION }}  # same as the git-cliff pin in mise.toml
           config: .cliff.toml
           args: --output CHANGELOG.generated.md
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
 
       - name: Check CHANGELOG diff
         run: |
@@ -142,47 +177,37 @@ jobs:
             diff CHANGELOG.md CHANGELOG.generated.md || true
             exit 1
           else
-            echo "✅ CHANGELOG.md is up to date"
+            echo "CHANGELOG.md is up to date"
           fi
-        continue-on-error: false
 
-  # =============================================================================
-  # CREATE RELEASE - Generate release with changelog
-  # =============================================================================
   create-release:
     name: Create Release
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
-    needs: [validate-opentofu, validate-examples, validate-tflint, security-trivy, verify-changelog]
+    needs: [validate-opentofu, validate-examples, validate-terraform, validate-tflint, security-trivy, verify-changelog]
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
-
-      - name: Extract version
-        id: version
-        run: |
-          VERSION=${GITHUB_REF_NAME#v}
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "Creating release for version $VERSION"
+          persist-credentials: false
 
       - name: Generate release notes
-        id: changelog
-        uses: orhun/git-cliff-action@v4
+        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
         with:
-          version: v2.11.0  # same as the git-cliff pin in mise.toml
+          version: v${{ env.GIT_CLIFF_VERSION }}  # same as the git-cliff pin in mise.toml
           config: .cliff.toml
           args: --latest --strip header
         env:
           OUTPUT: RELEASE_NOTES.md
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
 
       - name: Show release notes
         run: cat RELEASE_NOTES.md
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           name: "Release ${{ github.ref_name }}"
           body_path: RELEASE_NOTES.md
