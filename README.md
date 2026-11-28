@@ -212,7 +212,13 @@ Behaviour changes follow the OpenSpec workflow (`openspec/`); commit subjects re
 
 ## License
 
-Apache 2.0, see [`LICENSE`](LICENSE).
+Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) for details.
+
+Copyright 2026 - This module is independently maintained and not affiliated with Scaleway.
+
+## Disclaimer
+
+This module is provided "as is" without warranty of any kind. Always test in non-production environments first.
 
 [apache]: https://opensource.org/licenses/Apache-2.0
 [apache-shield]: https://img.shields.io/badge/License-Apache%202.0-blue.svg
