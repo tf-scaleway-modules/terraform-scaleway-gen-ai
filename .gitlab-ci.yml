@@ -1,0 +1,6 @@
+include:
+  - local: '.gitlab/global.yml'
+  - local: '.gitlab/pre-commit.yml'
+  - local: '.gitlab/specs.yml'
+  - local: '.gitlab/release.yml'
+  - local: '.gitlab/integration.yml'
