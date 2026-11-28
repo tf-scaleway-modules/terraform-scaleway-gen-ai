@@ -1,8 +1,13 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/tf-scaleway-modules/.github/main/profile/assets/modules/tf-scaleway-gen-ai-logo.png" alt="TF Scaleway Gen AI" width="600">
+</p>
+
 # Scaleway Generative APIs (Dedicated Deployment) Terraform Module
 
-[![Apache 2.0][apache-shield]][apache]
-[![Terraform][terraform-badge]][terraform-url]
-[![Scaleway Provider][scaleway-badge]][scaleway-url]
+[![License: Apache 2.0][apache-shield]][apache]
+[![OpenTofu | Terraform >= 1.11][terraform-badge]][terraform-url]
+[![Scaleway provider ~> 2.93][scaleway-badge]][scaleway-url]
+[![Latest release][release-badge]][release-url]
 
 OpenTofu/Terraform module for **Scaleway Generative APIs - Dedicated Deployment** (formerly Managed Inference): run a
 Scaleway catalog model or your own model on a dedicated GPU node, reachable on a **private endpoint with API key
@@ -42,7 +47,7 @@ Terraform validates the module and the examples (`init -backend=false`, `validat
 
 ```hcl
 module "gen_ai" {
-  source = "git::https://gitlab.com/leminnov/terraform/modules/scaleway-gen-ai.git?ref=v1.0.0"
+  source = "git::https://github.com/tf-scaleway-modules/terraform-scaleway-gen-ai.git?ref=v1.0.0"
 
   private_network = { pn_id = scaleway_vpc_private_network.this.id }
 
@@ -59,7 +64,7 @@ module "gen_ai" {
 
 ```hcl
 module "gen_ai" {
-  source = "git::https://gitlab.com/leminnov/terraform/modules/scaleway-gen-ai.git?ref=v1.0.0"
+  source = "git::https://github.com/tf-scaleway-modules/terraform-scaleway-gen-ai.git?ref=v1.0.0"
 
   project_id = var.project_id
   tags       = ["purpose=inference"]
@@ -212,11 +217,19 @@ Behaviour changes follow the OpenSpec workflow (`openspec/`); commit subjects re
 
 ## License
 
-Apache 2.0, see [`LICENSE`](LICENSE).
+Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) for details.
 
+Copyright 2026 - This module is independently maintained and not affiliated with Scaleway.
+
+## Disclaimer
+
+This module is provided "as is" without warranty of any kind. Always test in non-production environments first.
+
+[apache-shield]: https://img.shields.io/badge/License-Apache%202.0-blue
 [apache]: https://opensource.org/licenses/Apache-2.0
-[apache-shield]: https://img.shields.io/badge/License-Apache%202.0-blue.svg
-[terraform-badge]: https://img.shields.io/badge/OpenTofu%2FTerraform-%3E%3D1.11.0-623CE4
+[terraform-badge]: https://img.shields.io/badge/OpenTofu%20%7C%20Terraform-%E2%89%A5%201.11-7B42BC
 [terraform-url]: https://opentofu.org
-[scaleway-badge]: https://img.shields.io/badge/Scaleway%20Provider-~%3E%202.93-4f0599
+[scaleway-badge]: https://img.shields.io/badge/Scaleway%20provider-~%3E%202.93-4F0599
 [scaleway-url]: https://registry.terraform.io/providers/scaleway/scaleway/latest
+[release-badge]: https://img.shields.io/github/v/release/tf-scaleway-modules/terraform-scaleway-gen-ai?sort=semver&logo=github
+[release-url]: https://github.com/tf-scaleway-modules/terraform-scaleway-gen-ai/releases
