@@ -47,8 +47,8 @@ Terraform validates the module and the examples (`init -backend=false`, `validat
 
 ```hcl
 module "gen_ai" {
-  source = "git::https://github.com/tf-scaleway-modules/terraform-scaleway-gen-ai.git?ref=v1.0.0"
-
+  source  = "tf-scaleway-modules/gen-ai/scaleway"
+  version = "~> 1.0"
   private_network = { pn_id = scaleway_vpc_private_network.this.id }
 
   deployments = {
@@ -64,8 +64,8 @@ module "gen_ai" {
 
 ```hcl
 module "gen_ai" {
-  source = "git::https://github.com/tf-scaleway-modules/terraform-scaleway-gen-ai.git?ref=v1.0.0"
-
+  source  = "tf-scaleway-modules/gen-ai/scaleway"
+  version = "~> 1.0"
   project_id = var.project_id
   tags       = ["purpose=inference"]
 
