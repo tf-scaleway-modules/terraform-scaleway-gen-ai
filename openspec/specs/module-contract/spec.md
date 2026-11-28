@@ -98,15 +98,15 @@ A second plan after a successful apply SHALL be empty: the module sends the priv
 - **THEN** the exit code is 0
 
 ### Requirement: Unit suite in CI
-`tests/main.tftest.hcl` SHALL use `mock_provider "scaleway"` and `command = plan` only, and the CI SHALL run `tofu test` on every merge request in `validate:opentofu` (GitLab) and in the OpenTofu validate job of `ci.yml` and `release.yml` (GitHub); the release job `needs:` SHALL list the validation, test, scan and integration jobs.
+`tests/main.tftest.hcl` SHALL use `mock_provider "scaleway"` and `command = plan` only, and the CI SHALL run `tofu test` on every pull request in the OpenTofu validate job of `ci.yml` and `release.yml` (GitHub Actions); the release job `needs:` SHALL list the validation, test, scan and changelog jobs.
 
 #### Scenario: Unit suite without account
 - **WHEN** `tofu test` runs without Scaleway credentials
 - **THEN** every run passes using the mock provider
 
 #### Scenario: Tests missing from CI
-- **WHEN** the pipeline runs `validate:opentofu` without `tofu test`
-- **THEN** the pipeline definition is considered non-compliant and the step is added
+- **WHEN** the workflow runs the OpenTofu validate job without `tofu test`
+- **THEN** the workflow definition is considered non-compliant and the step is added
 
 ### Requirement: Integration fixture
 `tests/integration/` SHALL hold a root configuration (`main.tf`, `providers.tf`, `source = "../.."`) and `run.sh` that applies it, makes server-side assertions with the `scw` CLI, requires `plan -detailed-exitcode` to exit 0, destroys on every exit path and verifies that no resource with the prefix `tfmod-gen-ai-it` is left. The fixture SHALL NOT create a GPU deployment; it plans one against the live catalog without applying it.
@@ -124,11 +124,11 @@ A second plan after a successful apply SHALL be empty: the module sends the priv
 - **THEN** the plan succeeds with one deployment to add, proving the node type and EULA preconditions against the real catalog
 
 ### Requirement: Integration modes and CI job
-`run.sh` SHALL run `MODE=owner` with `SCW_ACCESS_KEY`/`SCW_SECRET_KEY` and `MODE=least` with `SCW_ACCESS_KEY_LEAST`/`SCW_SECRET_KEY_LEAST` (printing `SKIPPED` when unset). `mise run test-integration` SHALL run them, and the CI job `test:integration:scaleway` SHALL run them on release tags and schedules only when `SCW_ACCESS_KEY`, `SCW_SECRET_KEY` and `SCW_DEFAULT_PROJECT_ID` are set.
+`run.sh` SHALL run `MODE=owner` with `SCW_ACCESS_KEY`/`SCW_SECRET_KEY` and `MODE=least` with `SCW_ACCESS_KEY_LEAST`/`SCW_SECRET_KEY_LEAST` (printing `SKIPPED` when unset). `mise run test-integration` SHALL run them, and the GitHub workflow `integration.yml` SHALL run them on release tags, pushes to `main`, the weekly schedule and manual dispatch (never on pull requests), skipping with a `SKIPPED` message unless `SCW_ACCESS_KEY`, `SCW_SECRET_KEY` and `SCW_DEFAULT_PROJECT_ID` are set.
 
 #### Scenario: Run without credentials
-- **WHEN** the CI variables are not set
-- **THEN** `test:integration:scaleway` does not run and the pipeline stays green
+- **WHEN** the environment secrets are not set
+- **THEN** `integration.yml` prints `SKIPPED` and the workflow stays green
 
 #### Scenario: Least-privilege credentials absent
 - **WHEN** `mise run test-integration` runs without `SCW_ACCESS_KEY_LEAST`
@@ -174,7 +174,7 @@ The README SHALL contain a compatibility table that records, for each of the fix
 - **THEN** the run fails without printing the value
 
 ### Requirement: Safe cleanup
-`run.sh` SHALL install `trap cleanup EXIT INT TERM`, name every resource `tfmod-gen-ai-it-<CI_PIPELINE_ID or epoch>`, fail when the destroy fails while printing the leftovers, and only LIST leftovers by prefix, never delete by prefix.
+`run.sh` SHALL install `trap cleanup EXIT INT TERM`, name every resource `tfmod-gen-ai-it-<RUN_SUFFIX or epoch>`, fail when the destroy fails while printing the leftovers, and only LIST leftovers by prefix, never delete by prefix.
 
 #### Scenario: Interrupted run
 - **WHEN** `run.sh` receives SIGINT or SIGTERM
@@ -185,18 +185,18 @@ The README SHALL contain a compatibility table that records, for each of the fix
 - **THEN** the run exits non-zero and prints the `scw` listing of the remaining resources with the prefix, without deleting them
 
 ### Requirement: CI validation jobs
-`.gitlab/release.yml` SHALL define `validate:opentofu` (init, validate, fmt check and `tofu test`, on the OpenTofu version pinned in `mise.toml`), `validate:terraform` (root and every example), `validate:examples`, `validate:tflint` and `security:trivy` (`trivy config` with `.trivyignore.yaml` and `trivy fs`, the version pinned exactly in `mise.toml` and equal in `.gitlab/global.yml`).
+`.github/workflows/ci.yml` SHALL define the jobs `validate-opentofu` (init, validate, fmt check and `tofu test`, on the OpenTofu version pinned in `mise.toml`), `validate-terraform` (root and every example), `validate-examples`, `validate-tflint` and `security-trivy` (`trivy config` with `.trivyignore.yaml` and `trivy fs`, the version pinned exactly in `mise.toml` and equal in the workflow `env:`).
 
 #### Scenario: Trivy finding
 - **WHEN** trivy reports a MEDIUM or higher finding
 - **THEN** the job fails unless `.trivyignore.yaml` lists it with a reason
 
 ### Requirement: Release chain and GitHub mirror
-`create:release` SHALL list `pre-commit`, the validation and scan jobs, `verify:changelog` and `test:integration:scaleway` in `needs:` (the integration job with `optional: true`, because it is absent from a pipeline until a maintainer creates the SCW_* CI variables), and `.github/workflows/ci.yml` and `release.yml` SHALL run the same checks.
+The `create-release` job of `.github/workflows/release.yml` SHALL list the validation and scan jobs and `verify-changelog` in `needs:`; `ci.yml` and `release.yml` SHALL run the same checks. GitHub is the source of truth; a workflow pushes `main` and the `v*` tags to the read-only GitLab backup mirror.
 
 #### Scenario: Release without a check
-- **WHEN** `create:release` lacks one of those jobs in `needs:`
-- **THEN** the pipeline definition is considered non-compliant
+- **WHEN** `create-release` lacks one of those jobs in `needs:`
+- **THEN** the workflow definition is considered non-compliant
 
 ### Requirement: Security documentation
 `SECURITY.md` SHALL describe this module only: the write-only custom model token, the API key held in Secret Manager versus the `allow_secret_in_state` deviation, endpoint and authentication exposure, the least-privilege permission sets, and the fact that `iam_access` needs organization-scoped IAM rights (close to administrator) and belongs in a separately gated stack.

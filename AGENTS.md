@@ -4,8 +4,8 @@
 OpenTofu (>= 1.11.0) and Terraform (>= 1.11.0) module: Scaleway Generative APIs - Dedicated Deployment (Managed
 Inference): deployments of catalog or custom models, custom models, and an optional least-privilege IAM identity for
 the endpoints. Published
-on GitLab at `gitlab.com/leminnov/terraform/modules/scaleway-gen-ai`;
-consumers pin a git tag. Planning uses OpenSpec (`openspec/`; `openspec/specs/` is
+on GitHub at `github.com/tf-scaleway-modules/terraform-scaleway-gen-ai` (the source of truth; GitLab is a read-only backup mirror);
+consumers pin a Registry version or a git tag. Planning uses OpenSpec (`openspec/`; `openspec/specs/` is
 the current contract once the first change is archived). Engineering
 standards live in the `quality`, `repository` and `terraform` OpenSpec stores, the single
 source of truth; this file only routes to them.
