@@ -141,14 +141,14 @@ The key must belong to a principal with `GenerativeApisModelAccess` on the proje
 ## Requirements
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11.0 |
 | <a name="requirement_scaleway"></a> [scaleway](#requirement\_scaleway) | ~> 2.93 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="provider_scaleway"></a> [scaleway](#provider\_scaleway) | ~> 2.93 |
 | <a name="provider_terraform"></a> [terraform](#provider\_terraform) | n/a |
 
@@ -159,7 +159,7 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [scaleway_iam_api_key.this](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/iam_api_key) | resource |
 | [scaleway_iam_application.this](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/iam_application) | resource |
 | [scaleway_iam_policy.this](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/iam_policy) | resource |
@@ -171,7 +171,7 @@ No modules.
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_allow_unauthenticated_endpoints"></a> [allow\_unauthenticated\_endpoints](#input\_allow\_unauthenticated\_endpoints) | Allows a private-only deployment to set `disable_auth = true`, which removes the API key requirement on its private endpoint (never on a deployment with `public_endpoint = true`). Keep `false` unless the Private Network is trusted. | `bool` | `false` | no |
 | <a name="input_custom_model_secrets"></a> [custom\_model\_secrets](#input\_custom\_model\_secrets) | Access tokens of gated custom models (for example a Hugging Face token), keyed like `custom_models`, sent through the write-only `secret_wo` argument so they never land in the state or the plan (OpenTofu/Terraform 1.11 or later). A model with a token needs `secret_version` and the reverse; provide the tokens from an ephemeral source or `TF_VAR_custom_model_secrets`. | `map(string)` | `{}` | no |
 | <a name="input_custom_models"></a> [custom\_models](#input\_custom\_models) | Map of custom models to create from an HTTPS URL (for example a Hugging Face repository), keyed by a stable reference used by `deployments[*].custom_model`. `name` defaults to the key. `secret_version` is set for a gated model and rotates its token (replaces the model). | <pre>map(object({<br/>    name           = optional(string)<br/>    url            = string<br/>    secret_version = optional(number)<br/>  }))</pre> | `{}` | no |
@@ -185,7 +185,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_custom_models"></a> [custom\_models](#output\_custom\_models) | Custom models keyed like the `custom_models` input: `id` (regional ID, it carries the region), `name`, `status` and `has_eula`. |
 | <a name="output_deployments"></a> [deployments](#output\_deployments) | Deployments keyed like the `deployments` input: `id`, `name`, `status`, `region`, `model_id`, `model_name`, `node_type`, `size`, `private_endpoint` and `public_endpoint` (objects with `id` and `url`, or `null`), and `private_ip` (list of addresses). |
 | <a name="output_iam_api_key_access_key"></a> [iam\_api\_key\_access\_key](#output\_iam\_api\_key\_access\_key) | Access key of the IAM API key, or `null` when there is no key. The secret key is in the Secret Manager secret `iam_access.api_key.secret_id`. |
