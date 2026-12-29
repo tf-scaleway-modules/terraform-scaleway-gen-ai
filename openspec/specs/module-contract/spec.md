@@ -128,7 +128,7 @@ A second plan after a successful apply SHALL be empty: the module sends the priv
 
 #### Scenario: Run without credentials
 - **WHEN** the environment secrets are not set
-- **THEN** `integration.yml` prints `SKIPPED` and the workflow stays green
+- **THEN** `integration.yml` prints a `SKIPPED` warning and shows the test job as skipped
 
 #### Scenario: Least-privilege credentials absent
 - **WHEN** `mise run test-integration` runs without `SCW_ACCESS_KEY_LEAST`
@@ -185,14 +185,14 @@ The README SHALL contain a compatibility table that records, for each of the fix
 - **THEN** the run exits non-zero and prints the `scw` listing of the remaining resources with the prefix, without deleting them
 
 ### Requirement: CI validation jobs
-`.github/workflows/ci.yml` SHALL define the jobs `validate-opentofu` (init, validate, fmt check and `tofu test`, on the OpenTofu version pinned in `mise.toml`), `validate-terraform` (root and every example), `validate-examples`, `validate-tflint` and `security-trivy` (`trivy config` with `.trivyignore.yaml` and `trivy fs`, the version pinned exactly in `mise.toml` and equal in the workflow `env:`).
+`.github/workflows/ci.yml` SHALL call the shared workflow `module-ci.yml` of `tf-scaleway-modules/.github`, which defines the jobs `validate-opentofu` (init, validate, fmt check and `tofu test`, on the OpenTofu version pinned in `mise.toml`), `validate-terraform` (root and every example), `validate-examples`, `validate-tflint` and `security-trivy` (`trivy config` with `.trivyignore.yaml` and `trivy fs`, the version pinned exactly in `mise.toml`).
 
 #### Scenario: Trivy finding
 - **WHEN** trivy reports a MEDIUM or higher finding
 - **THEN** the job fails unless `.trivyignore.yaml` lists it with a reason
 
 ### Requirement: Release chain and GitHub mirror
-The `create-release` job of `.github/workflows/release.yml` SHALL list the validation and scan jobs and `verify-changelog` in `needs:`; `ci.yml` and `release.yml` SHALL run the same checks. GitHub is the source of truth; a workflow pushes `main` and the `v*` tags to the read-only GitLab backup mirror.
+`.github/workflows/release.yml` SHALL call the shared workflow `module-release.yml`, whose `create-release` job needs the same checks as `ci.yml` and `verify-changelog`. GitHub is the source of truth; a workflow pushes `main` and the `v*` tags to the read-only GitLab backup mirror.
 
 #### Scenario: Release without a check
 - **WHEN** `create-release` lacks one of those jobs in `needs:`
